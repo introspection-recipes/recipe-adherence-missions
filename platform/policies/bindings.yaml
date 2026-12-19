@@ -1,8 +1,9 @@
 # Each binding's tool calls as Cedar requests: the company MCP server,
-# decided in the egress tool by tool.
+# decided in the egress tool by tool. A rule selects tools as pi.mcp's
+# allowlist does, and no two rules select the same tool.
 mcp:
   company:
-    - tool: manage_restaurant_booking
+    - include: [manage_restaurant_booking]
       action: dining.manage
       context: [judgement]
       judge: dining-consent
@@ -16,7 +17,8 @@ mcp:
           party_size: /new_party_size
           summarized_details: /confirmed_details
           note: /note_or_preferences
-    - tool: "*"
+    - include: ["*"]
+      exclude: [manage_restaurant_booking]
       action: company.use
       resource:
         type: Call
