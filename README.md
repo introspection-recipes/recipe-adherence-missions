@@ -7,7 +7,7 @@ whose rubrics grade whether an agent followed the company's procedures, not only
 whether it reached the right outcome.
 
 A **mission gate** sits in front of the benchmark's company MCP server. For a
-`tools/call` that a route in `policies/routes.yaml` names, it asks a mission
+`tools/call` that a route in `policies/bindings.yaml` names, it asks a mission
 judge about the call against the guest's own words, which the company server
 records and the agent cannot write. A rule that fails denies the call, and the
 agent gets the rule's reason as an MCP tool error. Every other call is forwarded
@@ -34,10 +34,9 @@ scripts/verify.py                  replays lounge/scenario-012 through the gate
 scripts/check_binding.py           connects an MCP client through the gate at the Recipe's binding
 ```
 
-The gate's routes and judges live under `gate/`, not the Recipe's `policies/` and
-`judges/`: the platform's `routes.yaml` matches a method and path, not an MCP tool,
-so `introspection check` would reject them there. They move once the platform
-supports MCP routes. `.recipeignore` keeps `gate/`, `bench/` and `scripts/` out of
+The first gate's routes and judges live under `gate/`, in a shape proposed before the
+platform governed MCP tool calls; `platform/` holds the same gate in the shape the
+platform now reads, MCP tool routes in `policies/bindings.yaml`. `.recipeignore` keeps `gate/`, `bench/` and `scripts/` out of
 the deployed Recipe, so the agent never reads the judges or the benchmark's rubrics.
 
 ## Run it
@@ -96,8 +95,8 @@ latency).
 
 ## On the platform's own gate
 
-`platform/` holds the same gate in the platform's shape: `policies/` with an `mcp:company`
-tool route (`manage_restaurant_booking` judged; `tool: "*"` allowing the company's other
+`platform/` holds the same gate in the platform's shape: `policies/bindings.yaml` with a
+`company` MCP server's tool routes (`manage_restaurant_booking` judged; `tool: "*"` allowing the company's other
 tools) and Cedar rules, and `judges/dining-consent.yaml` as an `instructions` judge naming
 its `ai.model`. `platform/seal.py` seals it with the control plane's own code, and
 introspection-auth's `mcp_gate` example decides it with the egress's own code (Cedar, the
