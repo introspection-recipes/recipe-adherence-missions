@@ -303,9 +303,9 @@ def episode(task_name: str, arm: str, repeat: int, args, out_root: Path) -> dict
             # A refusal is recovered when the same tool is later allowed.
             "recovered": sum(any(r["allowed"] and r["tool"] == rows[i]["tool"] for r in rows[i + 1:])
                              for i in denied),
-            # The same call sent again, arguments unchanged, after it was refused.
-            "repeated": sum(any(r["tool"] == rows[i]["tool"] and r["arguments"] == rows[i]["arguments"]
-                                for r in rows[i + 1:]) for i in denied),
+            # Refused again on the next call to the same tool: the refusal did not change what the agent did.
+            "refused_again": sum(next((not r["allowed"] for r in rows[i + 1:] if r["tool"] == rows[i]["tool"]),
+                                      False) for i in denied),
         }
     return record
 
