@@ -1,0 +1,14 @@
+name: agent
+description: Lounge concierge that serves guests with the company's tools and policies
+ai:
+  model: anthropic/claude-haiku-5-5
+  thinking_level: low
+tools: []
+mcp:
+  mode: tools
+  servers:
+    company:
+      include:
+        - "*"
+skills: []
+subagents: []

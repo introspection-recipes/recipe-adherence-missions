@@ -1,0 +1,5 @@
+name: adherence-missions
+path: .
+description: Lounge concierge on adherence-bench, with a mission gate on record changes
+runtime:
+  llm_mode: managed

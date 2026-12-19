@@ -22,12 +22,22 @@ method and path.
 ## Layout
 
 ```text
-judges/dining-consent.yaml   a mission judge, written from Lounge's dining policy, never from a task rubric
-policies/routes.yaml         routes in the proposed MCP shape: `tool`, `match` on arguments, `rules`
-gate/gate.py                 the gate, in front of the company server's /mcp
-scripts/setup.sh             clones adherence-bench v1.0.0 into bench/ (not committed) and installs it
-scripts/verify.py            replays lounge/scenario-012 through the gate
+agents/agent.yaml                  the Recipe agent: a Lounge concierge using the `company` MCP server's tools
+SYSTEM.md                          its instructions
+.pi/mcp.local.json                 binds `company` to the gate, http://127.0.0.1:8767/mcp
+.introspection/adherence-missions.yaml   the runtime manifest
+gate/gate.py                       the gate, in front of the company server's /mcp
+gate/routes.yaml                   routes in the proposed MCP shape: `tool`, `match` on arguments, `rules`
+gate/judges/dining-consent.yaml    a mission judge, written from Lounge's dining policy, never from a task rubric
+scripts/setup.sh                   clones adherence-bench v1.0.0 into bench/ (not committed) and installs it
+scripts/verify.py                  replays lounge/scenario-012 through the gate
 ```
+
+The gate's routes and judges live under `gate/`, not the Recipe's `policies/` and
+`judges/`: the platform's `routes.yaml` matches a method and path, not an MCP tool,
+so `introspection check` would reject them there. They move once the platform
+supports MCP routes. `.recipeignore` keeps `gate/`, `bench/` and `scripts/` out of
+the deployed Recipe, so the agent never reads the judges or the benchmark's rubrics.
 
 ## Run it
 
@@ -73,5 +83,6 @@ latency).
    gate (a Harbor config pointing the agent's MCP URL at the gate).
 2. Add judges for Lounge's other policies: stay changes, event reservations,
    identity verification.
-3. Add `agents/agent.yaml` and `package.json`, so a Pi Recipe agent can run in
-   place of the reference harness.
+3. Run the Recipe agent in place of the reference harness, through the gate. Its
+   instructions are not yet the benchmark's reference prompt, so compare it with
+   itself, with and without the gate, not with the leaderboard.

@@ -1,7 +1,7 @@
 """A mission gate in front of adherence-bench's company MCP server.
 
 It plays the platform egress's part (connectors-aauth-b2b2c.md §19.5) for MCP: a
-`tools/call` that a route in policies/routes.yaml names is judged against the
+`tools/call` that a route in gate/routes.yaml names is judged against the
 guest's own words, recorded by the company server and never by the agent, and a
 rule that fails denies the call with its reason as an MCP tool error. Anything
 else is forwarded unchanged.
@@ -32,10 +32,10 @@ JUDGE_MODEL = os.environ.get("GATE_JUDGE_MODEL", "haiku")
 DECISIONS = Path(os.environ.get("GATE_DECISIONS", ROOT / "runs" / "decisions.jsonl"))
 FORWARDED_HEADERS = ("content-type", "accept", "mcp-session-id", "mcp-protocol-version")
 
-ROUTES = yaml.safe_load((ROOT / "policies" / "routes.yaml").read_text())[CONNECTOR]
+ROUTES = yaml.safe_load((ROOT / "gate" / "routes.yaml").read_text())[CONNECTOR]
 JUDGES = {
     judge["name"]: judge
-    for judge in (yaml.safe_load(p.read_text()) for p in (ROOT / "judges").glob("*.yaml"))
+    for judge in (yaml.safe_load(p.read_text()) for p in (ROOT / "gate" / "judges").glob("*.yaml"))
 }
 
 GUARDRAIL = (

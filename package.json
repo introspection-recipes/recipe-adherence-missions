@@ -1,0 +1,41 @@
+{
+  "name": "@introspection-recipes/adherence-missions",
+  "version": "0.1.0",
+  "description": "A Lounge concierge on Decagon's adherence-bench, with a mission gate judging each record change against the guest's own words.",
+  "keywords": [
+    "pi-package",
+    "managed-agent",
+    "recipe",
+    "missions"
+  ],
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "check": "npx -y -p @introspection-ai/cli@latest introspection check",
+    "check:json": "npx -y -p @introspection-ai/cli@latest introspection check --output json",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "peerDependencies": {
+    "@introspection-ai/recipes": "*"
+  },
+  "pi": {
+    "agents": [
+      "./agents/*.yaml"
+    ],
+    "mcp": {
+      "servers": [
+        {
+          "id": "company",
+          "required": true,
+          "tools": {
+            "include": [
+              "*"
+            ],
+            "exclude": []
+          }
+        }
+      ]
+    }
+  }
+}
