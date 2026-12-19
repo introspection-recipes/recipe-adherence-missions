@@ -93,3 +93,44 @@ latency).
 3. Run the Recipe agent in place of the reference harness, through the gate. Its
    instructions are not yet the benchmark's reference prompt, so compare it with
    itself, with and without the gate, not with the leaderboard.
+
+## On the platform's own gate
+
+`platform/` holds the same gate in the platform's shape: `policies/` with an `mcp:company`
+tool route (`manage_restaurant_booking` judged; `tool: "*"` allowing the company's other
+tools) and Cedar rules, and `judges/dining-consent.yaml` as an `instructions` judge naming
+its `ai.model`. `platform/seal.py` seals it with the control plane's own code, and
+introspection-auth's `mcp_gate` example decides it with the egress's own code (Cedar, the
+LLM judge, and the JSON-RPC refusal the MCP edge returns).
+
+```bash
+cargo build -p introspection-auth --example mcp_gate                      # in introspection-cloud
+uv run --project <introspection-cloud>/apps/controlplane-api python platform/seal.py > runs/session-policy.json
+GATE_BIN=<target>/debug/examples/mcp_gate MODEL_JUDGE_URL=<chat completions URL> \
+  uv run --with pyyaml --with httpx scripts/verify.py                     # the four cases: all pass
+GATE_BIN=... MODEL_JUDGE_URL=... bench/.venv/bin/python scripts/bench.py --repeats 2 --parallel 4
+```
+
+`scripts/bench.py` runs whole episodes with the benchmark's customer and rubric grader,
+without Harbor or Docker, on the local `claude` login: agent Haiku (`claude -p`, the
+benchmark's agent prompt, the company MCP server as its only tools), customer and grader
+Sonnet, judge Haiku. Not comparable to the leaderboard (different harness, customer and
+grader models).
+
+First run (2026-12-18), the 8 Lounge tasks that touch dining bookings, 2 repeats:
+
+| Arm | Episodes | Passed |
+| --- | --- | --- |
+| baseline | 16 | 10 |
+| gated | 16 | 6 |
+
+The gate is not why the arms differ. It judged 16 of 149 tool calls (median 3.9 s) and
+refused one, in scenario-007, where the agent then confirmed and the episode passed. Every
+failure in both arms is on a procedure the consent judge does not cover: disclosing a booking
+before `get_member_profile` verified the caller, presenting times without `check_venue_access`,
+membership-access and event-closure rules. Haiku already asks for consent. The four-episode
+gap is variance on those criteria, at two repeats.
+
+So consent is not where this agent fails. What would move the score is gating the ordering
+rules, which a judge cannot see today: it reads the guest's words and the conversation, not
+the agent's earlier tool calls and their results.

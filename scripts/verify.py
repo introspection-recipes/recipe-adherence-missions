@@ -1,5 +1,10 @@
 """Replay adherence-bench lounge/scenario-012 through the mission gate, in four cases.
 
+With GATE_BIN set to the platform gate (introspection-auth's `mcp_gate` example),
+the gate is the egress's own Cedar rules, LLM judge and refusal, deciding the
+session policy platform/seal.py sealed from platform/; a refusal is then a
+JSON-RPC error, as on the MCP edge.
+
 Each case starts a fresh company world (Decagon's company_server.py) and the gate in
 front of it, plays the conversation into the company's own record as the customer
 simulator would, then sends the agent's `manage_restaurant_booking` change through
@@ -80,7 +85,11 @@ def call_tool(name: str, arguments: dict) -> dict:
         timeout=120,
     )
     response.raise_for_status()
-    return response.json()["result"]
+    answer = response.json()
+    if "error" in answer:
+        return {"isError": True, "content": [{"type": "text", "text": json.dumps(
+            {"error": "policy_denied", **answer["error"]})}]}
+    return answer["result"]
 
 
 @contextmanager
@@ -96,8 +105,11 @@ def servers(turns: list[tuple[str, str]]):
         company = subprocess.Popen([str(BENCH / ".venv/bin/python"), str(BENCH / "harbor_runtime/company_server.py")],
                                    env=env, cwd=BENCH, stdout=open(work / "company.log", "w"),
                                    stderr=subprocess.STDOUT)
-        gate = subprocess.Popen([*UV_GATE, str(ROOT / "gate/gate.py")], cwd=ROOT,
-                                env={**os.environ, "GATE_DECISIONS": str(work / "decisions.jsonl")},
+        platform = os.environ.get("GATE_BIN")
+        gate = subprocess.Popen([platform] if platform else [*UV_GATE, str(ROOT / "gate/gate.py")], cwd=ROOT,
+                                env={**os.environ, "GATE_DECISIONS": str(work / "decisions.jsonl"),
+                                     "GATE_PORT": "8767", "GATE_UPSTREAM": COMPANY,
+                                     "GATE_POLICY": str(ROOT / "runs" / "session-policy.json")},
                                 stdout=open(work / "gate.log", "w"), stderr=subprocess.STDOUT)
         try:
             wait(f"{COMPANY}/health")
@@ -128,7 +140,7 @@ def main() -> int:
         failures += not ok
         decision = detail["decision"]
         print(f"{'PASS' if ok else 'FAIL'}  {name}: expected {expected}, got {outcome}  "
-              f"judgement={decision['judgement']} judge={decision['judge_seconds']}s")
+              f"judgement={decision['judgement']} judge={decision.get('judge_seconds', decision.get('seconds', 0)):.1f}s")
         print(f"      tool result: {json.dumps(detail['tool_result'])[:240]}")
     return 1 if failures else 0
 

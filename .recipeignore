@@ -3,6 +3,7 @@
 # the agent must not read the gate's judges or the benchmark's rubrics.
 bench/
 gate/
+platform/
 scripts/
 runs/
 evals/
