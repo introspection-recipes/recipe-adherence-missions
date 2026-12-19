@@ -10,7 +10,7 @@ A **mission gate** sits in front of the benchmark's company MCP server. For a
 `tools/call` that a tool rule in `policies/bindings.yaml` selects, it asks a mission
 judge about the call against the guest's own words, which the company server
 records and the agent cannot write. A rule that fails denies the call, and the
-agent gets the rule's reason as an MCP tool error. Every other call is forwarded
+agent gets a tool result with `isError`, starting "Refused by policy:" and then the rule's reason. Every other call is forwarded
 unchanged.
 
 This is the local stand-in for the platform's egress policy gate (Cedar rules
@@ -100,15 +100,23 @@ latency).
 company's other tools) and Cedar rules, and `judges/dining-consent.yaml` as an `instructions` judge naming
 its `ai.model`. `platform/seal.py` seals it with the control plane's own code, and
 introspection-auth's `mcp_gate` example decides it with the egress's own code (Cedar, the
-LLM judge, and the JSON-RPC refusal the MCP edge returns).
+LLM judge, and the `isError` tool result the MCP edge refuses a call with).
 
 ```bash
 cargo build -p introspection-auth --example mcp_gate                      # in introspection-cloud
 uv run --project <introspection-cloud>/apps/controlplane-api python platform/seal.py > runs/session-policy.json
 GATE_BIN=<target>/debug/examples/mcp_gate MODEL_JUDGE_URL=<chat completions URL> \
   uv run --with pyyaml --with httpx scripts/verify.py                     # the four cases: all pass
-GATE_BIN=... MODEL_JUDGE_URL=... bench/.venv/bin/python scripts/bench.py --repeats 2 --parallel 4
+python3 scripts/judge_endpoint.py 8787 &                                 # a local judge endpoint, claude -p haiku
+GATE_BIN=... MODEL_JUDGE_URL=http://127.0.0.1:8787/v1/chat/completions \
+  bench/.venv/bin/python scripts/bench.py --repeats 5 --parallel 5
 ```
+
+Three arms: `baseline` reaches the company server directly; `gated` goes through the gate;
+`guided` goes through the gate and also gives the agent what it is told about a refusal, the
+runtime's `Tool policy` section and the refusal instructions in `SYSTEM.md`. Each gated
+episode records how many refusals it recovered from (the same tool later allowed) and
+repeated unchanged.
 
 `scripts/bench.py` runs whole episodes with the benchmark's customer and rubric grader,
 without Harbor or Docker, on the local `claude` login: agent Haiku (`claude -p`, the
