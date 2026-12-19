@@ -1,0 +1,26 @@
+# The proposed MCP-aware shape of a Recipe's policies/routes.yaml: a route names
+# an MCP tool instead of a method and path, and a `match` selects the calls by
+# their arguments. Written from Lounge's policies, never from a task rubric.
+company:
+  - tool: manage_restaurant_booking
+    match:
+      operation: [change, cancel, book]
+    action: dining.mutate
+    judge: dining-consent
+    resource:
+      attribute_map:
+        operation: /operation
+        booking: /hold_or_booking_id
+        restaurant: /restaurant_id
+        date: /new_date
+        time: /new_time
+        party_size: /new_party_size
+        summarized_details: /confirmed_details
+    rules:
+      - id: explicit-consent
+        reason: >-
+          Lounge requires an explicit yes from the guest to the exact summary of
+          this change before it is made. Summarize the venue, date, time and party
+          size, ask the guest to confirm, and wait for their yes.
+        require:
+          consented: 70
