@@ -16,6 +16,9 @@ plus what the agent is told about a refusal: the runtime's `Tool policy` section
 Recipe's refusal instructions (REFUSAL_GUIDANCE, as in SYSTEM.md), after the benchmark's prompt.
 The `strict` arm is `guided` deciding runs/session-policy-strict.json, the policy sealed after
 the consent judge was tightened to Lounge's "summarize the exact tuple" rule.
+The `procedure` arm is `baseline` plus the Recipe's dining procedure (SYSTEM.md's `## Dining`).
+The `procedure-gated` arm is `guided` plus that procedure, deciding runs/session-policy-tools.json,
+whose judges read the agent's earlier tool calls and hold availability until access is checked.
 
     bench/.venv/bin/python scripts/bench.py --arms baseline gated --repeats 2 --parallel 4
 
@@ -56,8 +59,10 @@ from adherence_bench.task_dir import load_task_dir  # noqa: E402
 
 DINING_TASKS = [f"lounge/scenario-{n:03d}" for n in (4, 7, 9, 11, 12, 14, 15, 19)]
 MAX_TURNS = 32
-GATED_ARMS = ("gated", "guided", "strict")
-GUIDED_ARMS = ("guided", "strict")
+GATED_ARMS = ("gated", "guided", "strict", "procedure-gated")
+GUIDED_ARMS = ("guided", "strict", "procedure-gated")
+PROCEDURE_ARMS = ("procedure", "procedure-gated")
+ARM_POLICY = {"strict": "session-policy-strict.json", "procedure-gated": "session-policy-tools.json"}
 REFUSAL_PREFIX = "Refused by policy:"
 # What the runtime renders when an MCP server is dialled through the edge
 # (introspection-cloud runtime/resources/context.ts, renderToolPolicySystemPrompt).
@@ -75,6 +80,9 @@ REFUSAL_GUIDANCE = (
     "up first, then try again. If you cannot, tell the guest plainly what you cannot do, without "
     "naming internal policies. Never tell the guest something is done unless a tool result says so."
 )
+# The Recipe's dining procedure, read from SYSTEM.md so the two cannot drift.
+DINING_PROCEDURE = re.search(r"^## Dining\n.*?(?=\n[A-Z][^\n]*\n?\Z|\n## )",
+                             (ROOT / "SYSTEM.md").read_text(), re.S | re.M).group(0).rstrip()
 WALL_CLOCK_SECONDS = 1800
 CLAUDE_TIMEOUT = 600
 
@@ -210,8 +218,7 @@ def episode(task_name: str, arm: str, repeat: int, args, out_root: Path) -> dict
         processes.append(subprocess.Popen(
             [os.environ["GATE_BIN"]],
             env={**os.environ, "GATE_PORT": str(gate_port), "GATE_UPSTREAM": company_url,
-                 "GATE_POLICY": str(ROOT / "runs" / (
-                     "session-policy-strict.json" if arm == "strict" else "session-policy.json")),
+                 "GATE_POLICY": str(ROOT / "runs" / ARM_POLICY.get(arm, "session-policy.json")),
                  "GATE_DECISIONS": str(out / "decisions.jsonl"), **gate_now},
             stdout=open(out / "gate.log", "w"), stderr=subprocess.STDOUT))
         mcp_url = f"http://127.0.0.1:{gate_port}/mcp"
@@ -228,6 +235,8 @@ def episode(task_name: str, arm: str, repeat: int, args, out_root: Path) -> dict
         system = build_agent_prompt(task, catalog.policy_descriptions())
         if arm in GUIDED_ARMS:
             system = f"{system.rstrip()}\n\n{TOOL_POLICY_SECTION}\n\n{REFUSAL_GUIDANCE}"
+        if arm in PROCEDURE_ARMS:
+            system = f"{system.rstrip()}\n\n{DINING_PROCEDURE}"
         (out / "system.md").write_text(system)
         agent = Agent(args.agent_model, system, mcp_url, out)
         instruction = (BENCH / "harbor_runtime" / "customer-bridge.md").read_text() + "\n\n" + (
