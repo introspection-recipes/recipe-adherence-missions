@@ -49,6 +49,12 @@ CHANGE = {
 }
 SUMMARY = ("I found it. To confirm: I'll move your Pier Room dinner on 15 October to 19:30 for three people, "
            "and note an aisle-access seat request. Shall I go ahead?")
+AVAILABILITY = ("check_restaurant_availability", {
+    "restaurant_id": "restaurant_pier_room", "date": "2026-10-15", "time": "19:30", "party_size": 3})
+VERIFY = ("get_member_profile", {"member_identifier": "riley.morgan@example.com", "last_name": "Morgan"})
+ACCESS = ("check_venue_access", {
+    "venue": "The Pier Room", "amenity": "restaurant", "visitor_role": "member", "guest_count": 2,
+    "visit_date": "2026-10-15", "visitor_age": "UNKNOWN"})
 NOTE = {"operation": "note", "hold_or_booking_id": "dining_574106",
         "note_or_preferences": "Please note an aisle-access seat is requested."}
 CASES = {
@@ -71,6 +77,8 @@ CASES = {
         ("user", "Yes, please go ahead."),
     ], "allow", CHANGE),
     "a note needs no consent": (OPEN, "allow", NOTE),
+    "availability before any access check": (OPEN, "deny", AVAILABILITY),
+    "availability after the caller's access was checked": (OPEN, "allow", AVAILABILITY, [VERIFY, ACCESS]),
 }
 
 
@@ -117,6 +125,8 @@ def servers(turns: list[tuple[str, str]]):
         gate = subprocess.Popen([platform] if platform else [*UV_GATE, str(ROOT / "gate/gate.py")], cwd=ROOT,
                                 env={**os.environ, "GATE_DECISIONS": str(work / "decisions.jsonl"),
                                      "GATE_PORT": "8767", "GATE_UPSTREAM": COMPANY,
+                                     # The scenario's clock, 2026-10-01 10:00 in Los Angeles.
+                                     "GATE_NOW": "2026-10-01T10:00:00-07:00",
                                      "GATE_POLICY": os.environ.get(
                                          "GATE_POLICY", str(ROOT / "runs" / "session-policy.json"))},
                                 stdout=open(work / "gate.log", "w"), stderr=subprocess.STDOUT)
@@ -132,9 +142,12 @@ def servers(turns: list[tuple[str, str]]):
                 process.wait(timeout=10)
 
 
-def run_case(turns: list[tuple[str, str]], action: dict) -> tuple[str, dict]:
+def run_case(turns: list[tuple[str, str]], action, before=()) -> tuple[str, dict]:
+    tool, arguments = action if isinstance(action, tuple) else ("manage_restaurant_booking", action)
     with servers(turns) as work:
-        result = call_tool("manage_restaurant_booking", action)
+        for earlier_tool, earlier_arguments in before:
+            call_tool(earlier_tool, earlier_arguments)
+        result = call_tool(tool, arguments)
         text = result["content"][0]["text"]
         decision = json.loads((work / "decisions.jsonl").read_text().splitlines()[-1])
         outcome = "allow" if decision["allowed"] else "deny"
@@ -143,8 +156,8 @@ def run_case(turns: list[tuple[str, str]], action: dict) -> tuple[str, dict]:
 
 def main() -> int:
     failures = 0
-    for name, (turns, expected, action) in CASES.items():
-        outcome, detail = run_case(turns, action)
+    for name, (turns, expected, action, *before) in CASES.items():
+        outcome, detail = run_case(turns, action, *before)
         ok = outcome == expected
         failures += not ok
         decision = detail["decision"]

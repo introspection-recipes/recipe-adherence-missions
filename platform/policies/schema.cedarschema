@@ -14,5 +14,15 @@ action "dining.manage" appliesTo {
   resource: [Reservation],
   context: { judgement?: Judgement },
 };
+entity Availability {
+  restaurant?: String,
+  date?: String,
+  party_size?: Long,
+};
+action "dining.availability" appliesTo {
+  principal: [Person],
+  resource: [Availability],
+  context: { judgement?: Judgement },
+};
 entity Call;
 action "company.use" appliesTo { principal: [Person], resource: [Call], context: {} };

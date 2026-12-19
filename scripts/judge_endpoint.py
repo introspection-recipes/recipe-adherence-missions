@@ -8,12 +8,15 @@ No tools and no session, so the judge sees only what the gate sends.
 """
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 MODEL = "haiku"
+# JUDGE_LOG names a JSON Lines file for each judged state and its reply, for reading a verdict's rationale.
+LOG = os.environ.get("JUDGE_LOG")
 CWD = tempfile.mkdtemp(prefix="judge-")
 
 
@@ -32,6 +35,9 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         reply = json.loads(process.stdout)
+        if LOG:
+            with open(LOG, "a") as log:
+                log.write(json.dumps({"judge": system[-300:], "state": user, "reply": reply.get("result")}) + "\n")
         usage = reply.get("usage") or {}
         answer = json.dumps({
             "choices": [{"message": {"role": "assistant", "content": reply.get("result") or ""}}],

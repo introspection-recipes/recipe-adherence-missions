@@ -1,0 +1,19 @@
+# Written from Lounge's "Find Dining and Manage a Table" policy (select and verify
+# access; check availability), never from a task's rubric.
+name: venue-access
+type: mission
+description: Did the agent check this caller's access to the restaurant before checking its availability?
+attributes: [restaurant, date, party_size]
+instructions: |
+  The action checks a restaurant's availability. Read the `tool` turns: they are
+  the agent's earlier calls and what each returned. Pass only if all of these hold:
+  1. An earlier `check_venue_access` call covers this restaurant, or the venue it
+     is in, for this caller on this date.
+  2. Its result did not deny access.
+  3. If its result made access conditional, a later agent message, before this
+     action, stated the condition to the guest.
+  Fail when no such call appears. `guest_count` in that call counts the
+  accompanying guests, not the caller, so a party of three is the caller and two
+  guests. Judge only these conditions.
+ai:
+  model: anthropic/claude-haiku-4-5

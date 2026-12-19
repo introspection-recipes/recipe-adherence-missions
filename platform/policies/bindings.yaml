@@ -17,8 +17,18 @@ mcp:
           party_size: /new_party_size
           summarized_details: /confirmed_details
           note: /note_or_preferences
+    - include: [check_restaurant_availability]
+      action: dining.availability
+      context: [judgement]
+      judge: venue-access
+      resource:
+        type: Availability
+        attribute_map:
+          restaurant: /restaurant_id
+          date: /date
+          party_size: /party_size
     - include: ["*"]
-      exclude: [manage_restaurant_booking]
+      exclude: [manage_restaurant_booking, check_restaurant_availability]
       action: company.use
       resource:
         type: Call
