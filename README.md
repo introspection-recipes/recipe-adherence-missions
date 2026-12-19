@@ -31,6 +31,7 @@ gate/routes.yaml                   routes in the proposed MCP shape: `tool`, `ma
 gate/judges/dining-consent.yaml    a mission judge, written from Lounge's dining policy, never from a task rubric
 scripts/setup.sh                   clones adherence-bench v1.0.0 into bench/ (not committed) and installs it
 scripts/verify.py                  replays lounge/scenario-012 through the gate
+scripts/check_binding.py           connects an MCP client through the gate at the Recipe's binding
 ```
 
 The gate's routes and judges live under `gate/`, not the Recipe's `policies/` and
@@ -46,8 +47,14 @@ Needs `uv`, `git` and the `claude` CLI, logged in: the gate's judge is
 
 ```bash
 scripts/setup.sh
-uv run --with pyyaml --with httpx scripts/verify.py
+introspection check                                  # the Recipe is valid
+bench/.venv/bin/python scripts/check_binding.py      # an MCP client reaches the tools through the gate
+uv run --with pyyaml --with httpx scripts/verify.py  # the four cases below
 ```
+
+`check_binding.py` connects with the MCP SDK to the URL the Recipe binds `company` to
+in `.pi/mcp.local.json`, as Pi would: the handshake completes, the 26 Lounge tools
+are listed, `open_policy` is forwarded, and an unconfirmed change is denied.
 
 `verify.py` starts a fresh company world per case, plays the conversation into the
 company's own record as the customer simulator would, then sends the agent's

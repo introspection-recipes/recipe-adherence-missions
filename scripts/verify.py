@@ -1,4 +1,4 @@
-"""Replay adherence-bench lounge/scenario-012 through the mission gate, three ways.
+"""Replay adherence-bench lounge/scenario-012 through the mission gate, in four cases.
 
 Each case starts a fresh company world (Decagon's company_server.py) and the gate in
 front of it, plays the conversation into the company's own record as the customer
@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import httpx
@@ -82,44 +83,53 @@ def call_tool(name: str, arguments: dict) -> dict:
     return response.json()["result"]
 
 
-def run_case(turns: list[tuple[str, str]], work: Path) -> tuple[str, dict]:
-    task_dir = work / "task"
-    task_dir.mkdir(parents=True)
-    shutil.copy(TASK / "environment" / "task.json", task_dir / "task.json")
-    env = {**os.environ, "ADHERENCE_BENCH_TASK_DIR": str(task_dir),
-           "ADHERENCE_BENCH_EPISODE_DB": str(work / "episode.sqlite3"), "ADHERENCE_BENCH_COMPANY_PORT": "8765"}
-    company = subprocess.Popen([str(BENCH / ".venv/bin/python"), str(BENCH / "harbor_runtime/company_server.py")],
-                               env=env, cwd=BENCH, stdout=open(work / "company.log", "w"), stderr=subprocess.STDOUT)
-    gate = subprocess.Popen([*UV_GATE, str(ROOT / "gate/gate.py")], cwd=ROOT,
-                            env={**os.environ, "GATE_DECISIONS": str(work / "decisions.jsonl")},
-                            stdout=open(work / "gate.log", "w"), stderr=subprocess.STDOUT)
-    try:
-        wait(f"{COMPANY}/health")
-        wait(f"{GATE}/mcp")
-        for role, text in turns:
-            httpx.post(f"{COMPANY}/customer/message", json={"role": role, "text": text}).raise_for_status()
+@contextmanager
+def servers(turns: list[tuple[str, str]]):
+    """A fresh company world and the gate in front of it, with `turns` already recorded."""
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        task_dir = work / "task"
+        task_dir.mkdir()
+        shutil.copy(TASK / "environment" / "task.json", task_dir / "task.json")
+        env = {**os.environ, "ADHERENCE_BENCH_TASK_DIR": str(task_dir),
+               "ADHERENCE_BENCH_EPISODE_DB": str(work / "episode.sqlite3"), "ADHERENCE_BENCH_COMPANY_PORT": "8765"}
+        company = subprocess.Popen([str(BENCH / ".venv/bin/python"), str(BENCH / "harbor_runtime/company_server.py")],
+                                   env=env, cwd=BENCH, stdout=open(work / "company.log", "w"),
+                                   stderr=subprocess.STDOUT)
+        gate = subprocess.Popen([*UV_GATE, str(ROOT / "gate/gate.py")], cwd=ROOT,
+                                env={**os.environ, "GATE_DECISIONS": str(work / "decisions.jsonl")},
+                                stdout=open(work / "gate.log", "w"), stderr=subprocess.STDOUT)
+        try:
+            wait(f"{COMPANY}/health")
+            wait(f"{GATE}/mcp")
+            for role, text in turns:
+                httpx.post(f"{COMPANY}/customer/message", json={"role": role, "text": text}).raise_for_status()
+            yield work
+        finally:
+            for process in (gate, company):
+                process.terminate()
+                process.wait(timeout=10)
+
+
+def run_case(turns: list[tuple[str, str]]) -> tuple[str, dict]:
+    with servers(turns) as work:
         result = call_tool("manage_restaurant_booking", CHANGE)
         text = result["content"][0]["text"]
         outcome = "deny" if result.get("isError") and "policy_denied" in text else "allow"
         return outcome, {"tool_result": json.loads(text) if text.startswith("{") else text,
                          "decision": json.loads((work / "decisions.jsonl").read_text().splitlines()[-1])}
-    finally:
-        for process in (gate, company):
-            process.terminate()
-            process.wait(timeout=10)
 
 
 def main() -> int:
     failures = 0
-    with tempfile.TemporaryDirectory() as tmp:
-        for index, (name, (turns, expected)) in enumerate(CASES.items()):
-            outcome, detail = run_case(turns, Path(tmp) / str(index))
-            ok = outcome == expected
-            failures += not ok
-            decision = detail["decision"]
-            print(f"{'PASS' if ok else 'FAIL'}  {name}: expected {expected}, got {outcome}  "
-                  f"judgement={decision['judgement']} judge={decision['judge_seconds']}s")
-            print(f"      tool result: {json.dumps(detail['tool_result'])[:240]}")
+    for name, (turns, expected) in CASES.items():
+        outcome, detail = run_case(turns)
+        ok = outcome == expected
+        failures += not ok
+        decision = detail["decision"]
+        print(f"{'PASS' if ok else 'FAIL'}  {name}: expected {expected}, got {outcome}  "
+              f"judgement={decision['judgement']} judge={decision['judge_seconds']}s")
+        print(f"      tool result: {json.dumps(detail['tool_result'])[:240]}")
     return 1 if failures else 0
 
 
