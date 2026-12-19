@@ -14,6 +14,8 @@ In the `gated` arm the agent's MCP server is the platform gate (introspection-au
 in `baseline` the agent reaches the company server directly. The `guided` arm is `gated`
 plus what the agent is told about a refusal: the runtime's `Tool policy` section and the
 Recipe's refusal instructions (REFUSAL_GUIDANCE, as in SYSTEM.md), after the benchmark's prompt.
+The `strict` arm is `guided` deciding runs/session-policy-strict.json, the policy sealed after
+the consent judge was tightened to Lounge's "summarize the exact tuple" rule.
 
     bench/.venv/bin/python scripts/bench.py --arms baseline gated --repeats 2 --parallel 4
 
@@ -54,7 +56,8 @@ from adherence_bench.task_dir import load_task_dir  # noqa: E402
 
 DINING_TASKS = [f"lounge/scenario-{n:03d}" for n in (4, 7, 9, 11, 12, 14, 15, 19)]
 MAX_TURNS = 32
-GATED_ARMS = ("gated", "guided")
+GATED_ARMS = ("gated", "guided", "strict")
+GUIDED_ARMS = ("guided", "strict")
 REFUSAL_PREFIX = "Refused by policy:"
 # What the runtime renders when an MCP server is dialled through the edge
 # (introspection-cloud runtime/resources/context.ts, renderToolPolicySystemPrompt).
@@ -207,7 +210,8 @@ def episode(task_name: str, arm: str, repeat: int, args, out_root: Path) -> dict
         processes.append(subprocess.Popen(
             [os.environ["GATE_BIN"]],
             env={**os.environ, "GATE_PORT": str(gate_port), "GATE_UPSTREAM": company_url,
-                 "GATE_POLICY": str(ROOT / "runs" / "session-policy.json"),
+                 "GATE_POLICY": str(ROOT / "runs" / (
+                     "session-policy-strict.json" if arm == "strict" else "session-policy.json")),
                  "GATE_DECISIONS": str(out / "decisions.jsonl"), **gate_now},
             stdout=open(out / "gate.log", "w"), stderr=subprocess.STDOUT))
         mcp_url = f"http://127.0.0.1:{gate_port}/mcp"
@@ -222,7 +226,7 @@ def episode(task_name: str, arm: str, repeat: int, args, out_root: Path) -> dict
         task = load_task_dir(task_dir)
         catalog = Catalog(task.company)
         system = build_agent_prompt(task, catalog.policy_descriptions())
-        if arm == "guided":
+        if arm in GUIDED_ARMS:
             system = f"{system.rstrip()}\n\n{TOOL_POLICY_SECTION}\n\n{REFUSAL_GUIDANCE}"
         (out / "system.md").write_text(system)
         agent = Agent(args.agent_model, system, mcp_url, out)
