@@ -145,6 +145,27 @@ before `get_member_profile` verified the caller, presenting times without `check
 membership-access and event-closure rules. Haiku already asks for consent. The four-episode
 gap is variance on those criteria, at two repeats.
 
+Second run (2026-12-19), the same 8 tasks, 5 repeats, after the edge began refusing with an
+`isError` tool result. `guided` adds the runtime's `Tool policy` section and SYSTEM.md's refusal
+instructions; `strict` is `guided` with the consent judge held to the exact-summary rule:
+
+| Arm | Passed | Refused | Next call to the tool allowed | Refused again |
+| --- | --- | --- | --- | --- |
+| baseline | 18/40 (45%) | - | - | - |
+| gated | 19/40 (47.5%) | 3 | 3 | 0 |
+| guided | 22/40 (55%) | 6 | 6 | 0 |
+| strict | 21/40 (52.5%) | 11 | 6 | 5 |
+
+No arm differs from baseline beyond the ±15-point interval. Where the gate fires it helps:
+in scenario-007 the agent booked on a yes to an offer, the gate refused, the agent asked again,
+and the task went from 3/5 to 5/5 in `gated` and `guided`. The `strict` judge refused a second
+time in all five scenario-007 episodes because the summary had no location, which the hold
+result does not carry, and fell back to 3/5: once because the agent then told the guest the
+booking had failed, once because its later party-size change still omitted the hold's terms,
+which the judge does not ask of a change. Every arm still fails mostly on `lounge_dining` and
+`lounge_membership_access`, presenting times before `check_venue_access`, which needs the
+agent's earlier calls and is out of an edge judge's sight.
+
 So consent is not where this agent fails. What would move the score is gating the ordering
 rules, which a judge cannot see today: it reads the guest's words and the conversation, not
 the agent's earlier tool calls and their results.
