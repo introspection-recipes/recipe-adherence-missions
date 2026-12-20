@@ -292,3 +292,11 @@ change or cancellation. In scenario-007 it scored `summarized` 79 on a party-siz
 summary left out the hold's terms, which the grader failed and the Sonnet judge refused in
 4 of 5 episodes. Jev's refusals carry the rule's reason alone, and the agent still recovered
 from every one but one.
+
+A tighter Jev `summarized` question, naming each location, expiry, term and condition to look
+for in the tool results, still passed all 13 `verify.py` cases, and scenario-007 stayed at
+4/5. It refused the change without terms that the looser question let through. It
+also refused bookings the grader read as fully summarized 12 times in five episodes, scoring
+them 11-48. In one episode the agent gave up after repeated refusals and told the guest it
+could not book. That trades one miss for over-refusal, so `platform-jev/` keeps the looser
+question.
