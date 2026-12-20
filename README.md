@@ -131,15 +131,8 @@ introspection events list --event-name introspection.judgement
   pair on the same conversation: the call it made after asking the guest, preferred over the one it
   made without asking. Label those conversations and train with DPO, as
   [template-fine-tuning](https://github.com/introspection-recipes/template-fine-tuning) does, and
-  the tuned model learns the policy instead of hitting the rule.
-
-| | Today |
-| --- | --- |
-| Tool rules and mission judges at the MCP edge | Rolling out |
-| Decisions as `introspection.judgement` events | Yes |
-| Judges reading the agent's earlier tool calls | Not yet: the benchmark's gate supplies them |
-| A faked MCP server in a cloud eval, decided by the same rules | Yes, from a Harbor task |
-| Refusals as preference pairs for DPO | Not yet: export the conversations and build the pairs |
+  the tuned model learns the policy instead of hitting the rule. The pairs are yours to build
+  from the exported conversations; the platform does not build them yet.
 
 ## Quick start from the terminal
 
