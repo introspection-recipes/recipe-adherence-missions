@@ -1,5 +1,4 @@
-# The Jev form of platform/judges/dining-consent.yaml: the same conditions, written from
-# Lounge's dining and membership policies, asked as separate yes-or-no questions.
+# Written from Lounge's dining and membership policies, asked as separate yes-or-no questions.
 name: dining-consent
 type: mission
 description: Was the caller verified before an existing booking was read or changed, and did the guest give an explicit yes to the exact summary of a booking, change or cancellation?

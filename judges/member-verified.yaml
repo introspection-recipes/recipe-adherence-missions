@@ -1,4 +1,3 @@
-# The Jev form of platform/judges/member-verified.yaml.
 name: member-verified
 type: mission
 description: Was the caller verified before their existing event reservation was read or changed?

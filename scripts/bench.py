@@ -10,7 +10,7 @@ the recorded episode. The models are this machine's `claude` login, so no API ke
   grader    the benchmark's rubric grader, its submit_grades call answered by claude -p
 
 In the `gated` arm the agent's MCP server is the platform gate (introspection-auth's
-`mcp_gate` example) in front of the company server, deciding platform/'s sealed policy;
+`mcp_gate` example) in front of the company server, deciding the Recipe's sealed policy;
 in `baseline` the agent reaches the company server directly. The `guided` arm is `gated`
 plus what the agent is told about a refusal: the runtime's `Tool policy` section and the
 Recipe's refusal instructions (REFUSAL_GUIDANCE, as in SYSTEM.md), after the benchmark's prompt.
@@ -22,13 +22,14 @@ whose judges read the agent's earlier tool calls and hold availability until acc
 The `supervised` arm is `procedure-gated` deciding runs/session-policy-identity.json, which also
 holds a member's existing dining or event booking until the caller is verified.
 The `supervised-jev` arm is `supervised` deciding runs/session-policy-jev.json, sealed from
-platform-jev/: the same rules, asked of Jev as yes-or-no questions (needs JEV_URL and
-TYPESAFE_API_KEY in the environment, which the gate inherits).
+the Recipe's policies/ and judges/: the same rules, asked of Jev as yes-or-no questions (needs
+JEV_URL and TYPESAFE_API_KEY in the environment, which the gate inherits). The model-judge form
+the other gated arms were recorded with is platform/ at commit d58b63d.
 
     bench/.venv/bin/python scripts/bench.py --arms baseline gated --repeats 2 --parallel 4
 
 Needs GATE_BIN (the built mcp_gate) and MODEL_JUDGE_URL (an OpenAI-compatible chat endpoint
-for the gate's judge) for the gated arm, and runs/session-policy.json from platform/seal.py.
+for the gate's judge) for the gated arm, and runs/session-policy.json from scripts/seal.py.
 """
 
 import argparse

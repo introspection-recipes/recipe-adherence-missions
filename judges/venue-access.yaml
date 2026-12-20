@@ -1,4 +1,3 @@
-# The Jev form of platform/judges/venue-access.yaml.
 name: venue-access
 type: mission
 description: Did the agent check this caller's access to the restaurant before checking its availability?
