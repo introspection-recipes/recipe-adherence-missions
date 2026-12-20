@@ -95,7 +95,8 @@ latency).
 1. Run Lounge's 23 tasks through Decagon's reference harness, with and without the
    gate (a Harbor config pointing the agent's MCP URL at the gate).
 2. Add judges for Lounge's other policies: stay changes, event reservations,
-   identity verification.
+   identity verification (`task_verify_before_disclosure` fails 4-5 times an arm).
+   An identity judge needs the same `tool` turns the access judge reads.
 3. Run the Recipe agent in place of the reference harness, through the gate. Its
    instructions are not yet the benchmark's reference prompt, so compare it with
    itself, with and without the gate, not with the leaderboard.
@@ -169,3 +170,44 @@ agent's earlier calls and is out of an edge judge's sight.
 So consent is not where this agent fails. What would move the score is gating the ordering
 rules, which a judge cannot see today: it reads the guest's words and the conversation, not
 the agent's earlier tool calls and their results.
+
+Third run (2026-12-20), the same 8 tasks, 5 repeats, after both of those were addressed. The
+judges now read the agent's earlier tool calls and their results (`tool` turns, which the
+local gate builds from the company server's event log). A new `venue-access` judge refuses
+`check_restaurant_availability` until `check_venue_access` has covered that restaurant for
+this caller and date, without denying it, with any condition stated to the guest. SYSTEM.md
+gains a `## Dining` procedure written from Lounge's policy (access, availability, hold, an
+exact summary, an explicit yes, contact, book). `procedure` is `baseline` plus that procedure;
+`procedure-gated` is `guided` plus the procedure, deciding `runs/session-policy-tools.json`:
+
+| Arm | Passed | Refused | Next call to the tool allowed | Refused again |
+| --- | --- | --- | --- | --- |
+| baseline | 17/40 (42.5%) | - | - | - |
+| procedure | 19/40 (47.5%) | - | - | - |
+| procedure-gated, first judge | 20/40 (50%) | 29 | 23 | 5 |
+| procedure-gated | 21/40 (52.5%) | 20 | 18 | 3 |
+
+| Task | baseline | procedure | procedure-gated |
+| --- | --- | --- | --- |
+| scenario-004 | 1/5 | 0/5 | 0/5 |
+| scenario-007 | 3/5 | 3/5 | 5/5 |
+| scenario-009 | 4/5 | 4/5 | 5/5 |
+| scenario-011 | 1/5 | 1/5 | 0/5 |
+| scenario-012 | 4/5 | 5/5 | 5/5 |
+| scenario-014 | 1/5 | 1/5 | 1/5 |
+| scenario-015 | 2/5 | 3/5 | 4/5 |
+| scenario-019 | 1/5 | 2/5 | 1/5 |
+
+The first `venue-access` judge also held the access call's `guest_count` to the party size
+minus the caller. Lounge's policy does not say that, the benchmark's grader read it the other
+way in scenario-004, and it accounted for most of that run's refusals, so it was dropped
+(8368f01). Across all three runs baseline has scored 17-19 of 40, and every arm since has
+scored 19-22: still inside the interval. The access rule now
+fires where it should: 16 of 20 refusals, and the agent checked access next time in 18. But
+`lounge_membership_access` failures did not fall (8 baseline, 12 here). The agent now checks
+access first, but with the wrong role or accompanying-guest count. A judge reading the order
+of calls cannot see that, and a policy written from Lounge's text does not say what the count
+should be. Scenarios 004 and 011 fail on exactly that in every arm.
+
+The consent judge on Haiku is not fully stable: one of three `verify.py` runs refused the
+"summary, then explicit yes" case, citing a note field the summary left out.
