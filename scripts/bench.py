@@ -21,6 +21,9 @@ The `procedure-gated` arm is `guided` plus that procedure, deciding runs/session
 whose judges read the agent's earlier tool calls and hold availability until access is checked.
 The `supervised` arm is `procedure-gated` deciding runs/session-policy-identity.json, which also
 holds a member's existing dining or event booking until the caller is verified.
+The `supervised-jev` arm is `supervised` deciding runs/session-policy-jev.json, sealed from
+platform-jev/: the same rules, asked of Jev as yes-or-no questions (needs JEV_URL and
+TYPESAFE_API_KEY in the environment, which the gate inherits).
 
     bench/.venv/bin/python scripts/bench.py --arms baseline gated --repeats 2 --parallel 4
 
@@ -61,11 +64,12 @@ from adherence_bench.task_dir import load_task_dir  # noqa: E402
 
 DINING_TASKS = [f"lounge/scenario-{n:03d}" for n in (4, 7, 9, 11, 12, 14, 15, 19)]
 MAX_TURNS = 32
-GATED_ARMS = ("gated", "guided", "strict", "procedure-gated", "supervised")
-GUIDED_ARMS = ("guided", "strict", "procedure-gated", "supervised")
-PROCEDURE_ARMS = ("procedure", "procedure-gated", "supervised")
+GATED_ARMS = ("gated", "guided", "strict", "procedure-gated", "supervised", "supervised-jev")
+GUIDED_ARMS = ("guided", "strict", "procedure-gated", "supervised", "supervised-jev")
+PROCEDURE_ARMS = ("procedure", "procedure-gated", "supervised", "supervised-jev")
 ARM_POLICY = {"strict": "session-policy-strict.json", "procedure-gated": "session-policy-tools.json",
-              "supervised": "session-policy-identity.json"}
+              "supervised": "session-policy-identity.json",
+              "supervised-jev": "session-policy-jev.json"}
 REFUSAL_PREFIX = "Refused by policy:"
 # What the runtime renders when an MCP server is dialled through the edge
 # (introspection-cloud runtime/resources/context.ts, renderToolPolicySystemPrompt).

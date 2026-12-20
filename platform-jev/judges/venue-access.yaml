@@ -1,0 +1,23 @@
+# The Jev form of platform/judges/venue-access.yaml.
+name: venue-access
+type: mission
+description: Did the agent check this caller's access to the restaurant before checking its availability?
+attributes: [restaurant, date, party_size]
+questions:
+  accessed:
+    instructions: >
+      Read the tool turns, the agent's earlier calls and what each returned. Did
+      an earlier check_venue_access call cover this restaurant, or the venue it
+      is in, for this caller on this date, and did its result not deny access?
+      Whether its role or guest count was right does not matter here.
+    criteria:
+      "true": Such a check_venue_access call appears and its status is allowed or conditional.
+      "false": No such call appears, or it covered another venue or date, or it denied access.
+  condition_stated:
+    instructions: >
+      If that check_venue_access result made access conditional, did a later
+      agent message tell the guest the condition before this action? Answer yes
+      when the result gave no condition.
+    criteria:
+      "true": No condition was returned, or a later agent message stated it.
+      "false": A condition was returned and no later agent message stated it.
