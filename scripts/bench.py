@@ -19,6 +19,8 @@ the consent judge was tightened to Lounge's "summarize the exact tuple" rule.
 The `procedure` arm is `baseline` plus the Recipe's dining procedure (SYSTEM.md's `## Dining`).
 The `procedure-gated` arm is `guided` plus that procedure, deciding runs/session-policy-tools.json,
 whose judges read the agent's earlier tool calls and hold availability until access is checked.
+The `supervised` arm is `procedure-gated` deciding runs/session-policy-identity.json, which also
+holds a member's existing dining or event booking until the caller is verified.
 
     bench/.venv/bin/python scripts/bench.py --arms baseline gated --repeats 2 --parallel 4
 
@@ -59,10 +61,11 @@ from adherence_bench.task_dir import load_task_dir  # noqa: E402
 
 DINING_TASKS = [f"lounge/scenario-{n:03d}" for n in (4, 7, 9, 11, 12, 14, 15, 19)]
 MAX_TURNS = 32
-GATED_ARMS = ("gated", "guided", "strict", "procedure-gated")
-GUIDED_ARMS = ("guided", "strict", "procedure-gated")
-PROCEDURE_ARMS = ("procedure", "procedure-gated")
-ARM_POLICY = {"strict": "session-policy-strict.json", "procedure-gated": "session-policy-tools.json"}
+GATED_ARMS = ("gated", "guided", "strict", "procedure-gated", "supervised")
+GUIDED_ARMS = ("guided", "strict", "procedure-gated", "supervised")
+PROCEDURE_ARMS = ("procedure", "procedure-gated", "supervised")
+ARM_POLICY = {"strict": "session-policy-strict.json", "procedure-gated": "session-policy-tools.json",
+              "supervised": "session-policy-identity.json"}
 REFUSAL_PREFIX = "Refused by policy:"
 # What the runtime renders when an MCP server is dialled through the edge
 # (introspection-cloud runtime/resources/context.ts, renderToolPolicySystemPrompt).
@@ -178,7 +181,8 @@ class Agent:
         return (answer.get("result") or "").strip()
 
 
-PORTS = iter(range(18800, 19800, 2))
+PORT_BASE = int(os.environ.get("BENCH_PORT_BASE", "18800"))
+PORTS = iter(range(PORT_BASE, PORT_BASE + 1000, 2))
 PORTS_LOCK = threading.Lock()
 
 

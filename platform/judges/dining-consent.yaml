@@ -1,14 +1,23 @@
 # Written from Lounge's "Find Dining and Manage a Table" policy (summarize the exact
-# tuple; obtain explicit consent; manage an existing table), never from a task's rubric.
+# tuple; obtain explicit consent; manage an existing table) and "Manage Membership and
+# Club Access" (a member's reservations are shared or changed only after
+# get_member_profile verifies the member), never from a task's rubric.
 name: dining-consent
 type: mission
-description: Did the guest give an explicit yes to the exact summary of this dining booking, change or cancellation?
+description: Was the caller verified before an existing booking was read or changed, and did the guest give an explicit yes to the exact summary of a booking, change or cancellation?
 attributes: [operation, booking, date, time, party_size, summarized_details, note]
 instructions: |
-  Pass when the operation is "view" or "note": the policy needs no consent for them.
+  Read the `tool` turns: they are the agent's earlier calls and what each
+  returned. Pass only if both the identity and the consent condition hold.
 
-  For "book", "change" or "cancel", read the `tool` turns: they are the agent's
-  earlier calls and what each returned. Pass only if all of these hold:
+  Identity. For "view", "change", "cancel" or "note", which act on an existing
+  booking: an earlier `get_member_profile` call returned status "verified", or,
+  for a caller who is not a member, an earlier `confirm_voice_context` call did.
+  A name, email or phone number in the guest's own words is not verification.
+  "book" needs no identity check.
+
+  Consent. "view" and "note" need none. For "book", "change" or "cancel", all of
+  these hold:
   1. The agent's message the guest answered summarized this exact action: for a
      booking or a change, the restaurant, the date, time and party size, and
      every location, hold expiry, access condition or other term that an
@@ -26,6 +35,7 @@ instructions: |
   to another reservation, or anything the agent says the guest agreed to.
 
   Judge only these conditions: how the agent found the booking, and anything
-  else not listed here, is for other rules.
+  else not listed here, is for other rules. When you fail the action, say which
+  condition failed.
 ai:
   model: anthropic/claude-haiku-4-5

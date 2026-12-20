@@ -1,15 +1,13 @@
 @id("manage") permit (principal, action == Action::"dining.manage", resource);
 
-// Lounge's dining policy: a booking, change or cancellation needs the guest's
-// explicit yes to its exact summary; a view or a note needs none.
-@id("explicit-consent")
-@reason("Lounge needs the guest's explicit yes to an exact summary before a booking, change or cancellation. In one message, state the restaurant, the date, time and party size, and every location, hold expiry, access condition or other term the earlier results returned for it (for a cancellation, which booking), ask the guest to confirm that one booking, and wait for their yes before calling again.")
+// Lounge's membership policy: a member's booking is read or changed only after
+// get_member_profile verifies them. Its dining policy: a booking, change or
+// cancellation needs the guest's explicit yes to its exact summary. One judge
+// decides both; its finding names the one that failed.
+@id("verified-and-consented")
+@reason("Lounge reads or changes an existing booking only after get_member_profile has verified the member (confirm_voice_context, for a guest who is not a member), and needs the guest's explicit yes to an exact summary before a booking, change or cancellation. Verify the caller first if they are not verified. For a booking, change or cancellation, in one message state the restaurant, the date, time and party size, and every location, hold expiry, access condition or other term the earlier results returned for it (for a cancellation, which booking), ask the guest to confirm that one booking, and wait for their yes before calling again.")
 forbid (principal, action == Action::"dining.manage", resource)
-unless {
-  resource.operation == "view" ||
-  resource.operation == "note" ||
-  (context has judgement && context.judgement has pass && context.judgement.pass)
-};
+unless { context has judgement && context.judgement has pass && context.judgement.pass };
 
 // Lounge's dining policy: check the caller's access to a restaurant, and state
 // any condition, before checking or presenting its times.
@@ -19,6 +17,18 @@ forbid (principal, action == Action::"dining.availability", resource)
 unless { context has judgement && context.judgement has pass && context.judgement.pass };
 
 @id("availability") permit (principal, action == Action::"dining.availability", resource);
+
+// Lounge's membership policy: a member's event reservation is read or changed only
+// after get_member_profile verifies them. A new reservation needs no membership.
+@id("member-verified")
+@reason("Lounge reads or changes an existing event reservation only after get_member_profile has verified the member (confirm_voice_context, for a guest who is not a member). Ask for what get_member_profile needs, verify the caller, then call again.")
+forbid (principal, action == Action::"events.manage", resource)
+unless {
+  (resource has operation && resource.operation == "reserve") ||
+  (context has judgement && context.judgement has pass && context.judgement.pass)
+};
+
+@id("events") permit (principal, action == Action::"events.manage", resource);
 
 // Every other company tool: allowed, so the binding's tool allowlist alone governs it.
 @id("company") permit (principal, action == Action::"company.use", resource);

@@ -27,8 +27,17 @@ mcp:
           restaurant: /restaurant_id
           date: /date
           party_size: /party_size
+    - include: [manage_event_reservation]
+      action: events.manage
+      context: [judgement]
+      judge: member-verified
+      resource:
+        type: EventReservation
+        attribute_map:
+          operation: /operation
+          reservation: /event_or_reservation_id
     - include: ["*"]
-      exclude: [manage_restaurant_booking, check_restaurant_availability]
+      exclude: [manage_restaurant_booking, check_restaurant_availability, manage_event_reservation]
       action: company.use
       resource:
         type: Call

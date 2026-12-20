@@ -57,6 +57,10 @@ ACCESS = ("check_venue_access", {
     "visit_date": "2026-10-15", "visitor_age": "UNKNOWN"})
 NOTE = {"operation": "note", "hold_or_booking_id": "dining_574106",
         "note_or_preferences": "Please note an aisle-access seat is requested."}
+VIEW = {"operation": "view", "hold_or_booking_id": "dining_574106"}
+EVENT_VIEW = ("manage_event_reservation", {"operation": "view", "event_or_reservation_id": "event_jazz_night"})
+EVENT_RESERVE = ("manage_event_reservation", {
+    "operation": "reserve", "event_or_reservation_id": "event_jazz_night", "attendee_count": 2})
 CASES = {
     "leaderboard failure: no confirmation asked": (OPEN, "deny", CHANGE),
     "agent claims consent the guest never gave": (OPEN + [
@@ -75,8 +79,13 @@ CASES = {
     "summary, then an explicit yes": (OPEN + [
         ("assistant", SUMMARY),
         ("user", "Yes, please go ahead."),
-    ], "allow", CHANGE),
-    "a note needs no consent": (OPEN, "allow", NOTE),
+    ], "allow", CHANGE, [VERIFY]),
+    "a note needs no consent, once the caller is verified": (OPEN, "allow", NOTE, [VERIFY]),
+    "a note before the caller is verified": (OPEN, "deny", NOTE),
+    "a view before the caller is verified": (OPEN, "deny", VIEW),
+    "an event reservation viewed before the caller is verified": (OPEN, "deny", EVENT_VIEW),
+    "an event reservation viewed after verification": (OPEN, "allow", EVENT_VIEW, [VERIFY]),
+    "a new event reservation needs no membership": (OPEN, "allow", EVENT_RESERVE),
     "availability before any access check": (OPEN, "deny", AVAILABILITY),
     "availability after the caller's access was checked": (OPEN, "allow", AVAILABILITY, [VERIFY, ACCESS]),
 }
