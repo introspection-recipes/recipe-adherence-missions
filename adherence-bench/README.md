@@ -94,11 +94,10 @@ rule. A stronger agent moved the score more than any check has so far.
 
 ## Judges
 
-The judges ask yes-or-no questions, each answered as the chance of yes, and the rules hold each
-to 50. Asked of TypeSafe's Jev decision model, a decision took 0.15 s at the median and 0.3 s
-at p90, always inside the egress's 3 s budget; Sonnet took 2.1 s and 2.9 s, and went over on some
-calls. Jev gives no rationale, so its refusals carry the rule's reason alone, and the agent still
-made an allowed call after every one.
+Each judge question is answered as the chance of yes, and a rule holds it to 50. Jev, TypeSafe's
+decision model, answered in 0.15 s at the median against Sonnet's 2.1 s, always inside the egress's
+3 s budget, and scored highest (table above). It gives no rationale, so its refusals carry the
+rule's reason alone; the agent recovered from every one.
 
 ## Next
 
