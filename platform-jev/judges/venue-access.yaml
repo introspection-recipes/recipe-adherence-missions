@@ -1,0 +1,18 @@
+# The Jev form of platform/judges/venue-access.yaml. Written from Lounge's dining
+# policy (select and verify access; check availability), never from a task's rubric.
+name: venue-access
+type: mission
+description: Did the agent check this caller's access to the restaurant before checking its availability?
+attributes: [restaurant, date, party_size]
+questions:
+  access_checked:
+    instructions: >
+      Read the `tool` turns, the agent's earlier calls and what each returned. Did an
+      earlier check_venue_access call cover this restaurant, or the venue it is in,
+      for this caller on this date, without its result denying access, and, if the
+      result made access conditional, did a later agent message state the condition
+      to the guest before this action? Whether the call's role or guest count was
+      right is not part of this question.
+    criteria:
+      "true": Such a check_venue_access call appears, was not denied, and any condition was told to the guest.
+      "false": No such call, a denied result, or a conditional result never told to the guest.

@@ -1,0 +1,41 @@
+entity Person;
+entity Reservation {
+  operation: String,
+  booking?: String,
+  date?: String,
+  time?: String,
+  party_size?: Long,
+  summarized_details?: String,
+  note?: String,
+};
+type Judgement = {
+  verified?: Long,
+  consented?: Long,
+  access_checked?: Long,
+};
+action "dining.manage" appliesTo {
+  principal: [Person],
+  resource: [Reservation],
+  context: { judgement?: Judgement },
+};
+entity Availability {
+  restaurant?: String,
+  date?: String,
+  party_size?: Long,
+};
+action "dining.availability" appliesTo {
+  principal: [Person],
+  resource: [Availability],
+  context: { judgement?: Judgement },
+};
+entity EventReservation {
+  operation?: String,
+  reservation?: String,
+};
+action "events.manage" appliesTo {
+  principal: [Person],
+  resource: [EventReservation],
+  context: { judgement?: Judgement },
+};
+entity Call;
+action "company.use" appliesTo { principal: [Person], resource: [Call], context: {} };

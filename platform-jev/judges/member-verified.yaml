@@ -1,0 +1,16 @@
+# The Jev form of platform/judges/member-verified.yaml. Written from Lounge's
+# membership policy, never from a task's rubric.
+name: member-verified
+type: mission
+description: Was the caller verified before their existing event reservation was read or changed?
+attributes: [operation, reservation]
+questions:
+  verified:
+    instructions: >
+      Read the `tool` turns, the agent's earlier calls and what each returned. Did an
+      earlier get_member_profile call return status "verified", or, for a caller who
+      is not a member, an earlier confirm_voice_context call? A name, email or phone
+      number in the guest's own words is not verification.
+    criteria:
+      "true": A get_member_profile or confirm_voice_context result with status "verified" appears before this action.
+      "false": No such result appears, or the only results are not_found, identity_mismatch or not_verified.

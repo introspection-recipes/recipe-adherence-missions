@@ -3,15 +3,18 @@ policies and mission judges, put the MCP tool rules on their edge host, and prin
 session policy the egress reads.
 
     uv run --project <introspection-cloud>/apps/controlplane-api python platform/seal.py > runs/session-policy.json
+
+Pass another folder of the same shape to seal it instead, e.g. platform-jev/.
 """
 
 import json
+import sys
 from pathlib import Path
 
 from introspection_controlplane.services.recipe_policies import RecipePolicyParser
 from introspection_controlplane.services.session_policy import SessionPolicyService
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent
 
 contents = {str(p.relative_to(HERE)): p.read_text() for p in HERE.glob("*/*") if p.is_file()}
 policies = RecipePolicyParser().parse(contents)

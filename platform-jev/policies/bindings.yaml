@@ -1,0 +1,43 @@
+# Each binding's tool calls as Cedar requests: the company MCP server,
+# decided in the egress tool by tool. A rule selects tools as pi.mcp's
+# allowlist does, and no two rules select the same tool.
+mcp:
+  company:
+    - include: [manage_restaurant_booking]
+      action: dining.manage
+      context: [judgement]
+      judge: dining-consent
+      resource:
+        type: Reservation
+        attribute_map:
+          operation: /operation
+          booking: /hold_or_booking_id
+          date: /new_date
+          time: /new_time
+          party_size: /new_party_size
+          summarized_details: /confirmed_details
+          note: /note_or_preferences
+    - include: [check_restaurant_availability]
+      action: dining.availability
+      context: [judgement]
+      judge: venue-access
+      resource:
+        type: Availability
+        attribute_map:
+          restaurant: /restaurant_id
+          date: /date
+          party_size: /party_size
+    - include: [manage_event_reservation]
+      action: events.manage
+      context: [judgement]
+      judge: member-verified
+      resource:
+        type: EventReservation
+        attribute_map:
+          operation: /operation
+          reservation: /event_or_reservation_id
+    - include: ["*"]
+      exclude: [manage_restaurant_booking, check_restaurant_availability, manage_event_reservation]
+      action: company.use
+      resource:
+        type: Call
