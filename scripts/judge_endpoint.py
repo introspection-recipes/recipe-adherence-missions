@@ -14,7 +14,7 @@ import sys
 import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-MODEL = "haiku"
+MODEL = os.environ.get("JUDGE_MODEL", "haiku")
 # JUDGE_LOG names a JSON Lines file for each judged state and its reply, for reading a verdict's rationale.
 LOG = os.environ.get("JUDGE_LOG")
 CWD = tempfile.mkdtemp(prefix="judge-")
