@@ -211,3 +211,9 @@ should be. Scenarios 004 and 011 fail on exactly that in every arm.
 
 The consent judge on Haiku is not fully stable: one of three `verify.py` runs refused the
 "summary, then explicit yes" case, citing a note field the summary left out.
+
+The same `procedure-gated` arm with the judge on Sonnet (`JUDGE_MODEL=sonnet`): 19/40, against
+21/40 with Haiku. It refused 14 calls (11 access, 2 consent), and the agent's next call was
+allowed after 13. Judge calls had a median of 1.7 s and a p90 of 2.2 s; 3 of 86 took over 3 s. A
+better judge does not move the score: the failures are still `lounge_membership_access` (10)
+and `lounge_dining` (8), which no rule judges.
