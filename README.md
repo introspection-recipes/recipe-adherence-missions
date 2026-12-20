@@ -236,3 +236,22 @@ The score is the same within noise. Recovery is better: no refusal was repeated,
 before, and scenarios 004 and 011, at 0/5 in the previous run, each passed once or twice.
 `lounge_membership_access` failures fell from 12 to 9, still on the access check's role and
 guest count, which no rule judges.
+
+Fifth run (2026-12-20), all 23 Lounge tasks, 5 repeats. `supervised` is `procedure-gated` plus
+an identity rule from Lounge's membership policy: a member's existing dining or event booking
+is read or changed only after `get_member_profile` verified the caller (8010278). A third
+arm runs the baseline with Sonnet as the agent. The account hit its usage limit partway
+through (HTTP 429, `usage_limit_reached`), so about half the episodes errored before scoring:
+58 of 115 completed in each Haiku arm and 79 in Sonnet's. Completed episodes only:
+
+| Arm | Passed |
+| --- | --- |
+| baseline, Haiku agent | 22/58 (38% ±13) |
+| supervised, Haiku agent | 25/58 (43% ±13) |
+| baseline, Sonnet agent | 46/79 (58% ±11) |
+
+On the 58 task-and-repeat pairs both Haiku arms completed, `supervised` passed 11 that
+baseline failed and failed 8 that baseline passed (per-task sign-flip test, p = 0.42). Across
+all 23 tasks the gate decided 528 calls and refused 3: most Lounge tasks touch no rule. The
+Sonnet agent alone is 20 points above the Haiku baseline, more than every arm of supervision
+has added.
