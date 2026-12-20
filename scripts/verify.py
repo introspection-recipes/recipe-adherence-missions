@@ -163,7 +163,7 @@ def main() -> int:
         decision = detail["decision"]
         print(f"{'PASS' if ok else 'FAIL'}  {name}: expected {expected}, got {outcome}  "
               f"judgement={decision['judgement']} judge={decision.get('judge_seconds', decision.get('seconds', 0)):.1f}s")
-        print(f"      tool result: {json.dumps(detail['tool_result'])[:240]}")
+        print(f"      tool result: {json.dumps(detail['tool_result'])[:700]}")
     return 1 if failures else 0
 
 

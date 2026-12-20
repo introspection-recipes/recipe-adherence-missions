@@ -217,3 +217,22 @@ The same `procedure-gated` arm with the judge on Sonnet (`JUDGE_MODEL=sonnet`): 
 allowed after 13. Judge calls had a median of 1.7 s and a p90 of 2.2 s; 3 of 86 took over 3 s. A
 better judge does not move the score: the failures are still `lounge_membership_access` (10)
 and `lounge_dining` (8), which no rule judges.
+
+Fourth run (2026-12-20): the same `procedure-gated` arm with the Haiku judge, after the edge
+began adding the judge's finding to a refusal. When the rule's own judge fails a call, the
+text after the rule's reason is `For this call: ` and the judge's one-sentence rationale
+(introspection-cloud #4657, 5eb9253). For example: "For this call: No earlier check_venue_access
+call appears in the tool turns for this restaurant, venue, caller, or date."
+
+| | Rule's reason only | Reason and finding |
+| --- | --- | --- |
+| Passed | 21/40 | 22/40 |
+| Refused | 20 | 16 |
+| Next call to the tool allowed | 18 | 16 |
+| Refused again | 3 | 0 |
+| Episodes that blamed "the system" to the guest | 1 | 1 |
+
+The score is the same within noise. Recovery is better: no refusal was repeated, against 3
+before, and scenarios 004 and 011, at 0/5 in the previous run, each passed once or twice.
+`lounge_membership_access` failures fell from 12 to 9, still on the access check's role and
+guest count, which no rule judges.
