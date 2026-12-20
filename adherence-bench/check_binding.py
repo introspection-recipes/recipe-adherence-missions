@@ -4,7 +4,7 @@ Starts a company world (lounge/scenario-012) and the gate, then connects with th
 SDK's streamable HTTP client to the URL in .pi/mcp.local.json: initialize, list the
 tools, open a policy (forwarded) and make an unconfirmed change (denied by the gate).
 
-    bench/.venv/bin/python scripts/check_binding.py
+    bench/.venv/bin/python adherence-bench/check_binding.py
 """
 
 import asyncio
@@ -16,7 +16,7 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "adherence-bench"))
 
 from verify import OPEN, CHANGE, servers  # noqa: E402
 

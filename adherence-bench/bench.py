@@ -9,27 +9,27 @@ the recorded episode. The models are this machine's `claude` login, so no API ke
   customer  the benchmark's Customer, answered by claude -p
   grader    the benchmark's rubric grader, its submit_grades call answered by claude -p
 
-In the `gated` arm the agent's MCP server is the platform gate (introspection-auth's
-`mcp_gate` example) in front of the company server, deciding the Recipe's sealed policy;
+In the `gated` arm the agent's MCP server is the egress's gate in front of the company
+server, deciding the Recipe's policies/ and judges/;
 in `baseline` the agent reaches the company server directly. The `guided` arm is `gated`
 plus what the agent is told about a refusal: the runtime's `Tool policy` section and the
 Recipe's refusal instructions (REFUSAL_GUIDANCE, as in SYSTEM.md), after the benchmark's prompt.
-The `strict` arm is `guided` deciding runs/session-policy-strict.json, the policy sealed after
-the consent judge was tightened to Lounge's "summarize the exact tuple" rule.
+The `strict` arm is `guided` deciding runs/session-policy-strict.json, the policy with
+the consent judge tightened to Lounge's "summarize the exact tuple" rule.
 The `procedure` arm is `baseline` plus the Recipe's dining procedure (SYSTEM.md's `## Dining`).
 The `procedure-gated` arm is `guided` plus that procedure, deciding runs/session-policy-tools.json,
 whose judges read the agent's earlier tool calls and hold availability until access is checked.
 The `supervised` arm is `procedure-gated` deciding runs/session-policy-identity.json, which also
 holds a member's existing dining or event booking until the caller is verified.
-The `supervised-jev` arm is `supervised` deciding runs/session-policy-jev.json, sealed from
-the Recipe's policies/ and judges/: the same rules, asked of Jev as yes-or-no questions (needs
-JEV_URL and TYPESAFE_API_KEY in the environment, which the gate inherits). The model-judge form
-the other gated arms were recorded with is platform/ at commit d58b63d.
+The `supervised-jev` arm is `supervised` deciding runs/session-policy-jev.json, the Recipe's
+policies/ and judges/ as they are: the same rules, asked of Jev as yes-or-no questions (needs
+JEV_URL and TYPESAFE_API_KEY in the environment, which the gate inherits).
 
-    bench/.venv/bin/python scripts/bench.py --arms baseline gated --repeats 2 --parallel 4
+    bench/.venv/bin/python adherence-bench/bench.py --arms baseline gated --repeats 2 --parallel 4
 
-Needs GATE_BIN (the built mcp_gate) and MODEL_JUDGE_URL (an OpenAI-compatible chat endpoint
-for the gate's judge) for the gated arm, and runs/session-policy.json from scripts/seal.py.
+Needs GATE_BIN (the egress's gate), MODEL_JUDGE_URL (an OpenAI-compatible chat endpoint
+for the gate's judge) and the Recipe's policy as the gate reads it, runs/session-policy.json,
+for the gated arms.
 """
 
 import argparse
@@ -72,8 +72,7 @@ ARM_POLICY = {"strict": "session-policy-strict.json", "procedure-gated": "sessio
               "supervised": "session-policy-identity.json",
               "supervised-jev": "session-policy-jev.json"}
 REFUSAL_PREFIX = "Refused by policy:"
-# What the runtime renders when an MCP server is dialled through the edge
-# (introspection-cloud runtime/resources/context.ts, renderToolPolicySystemPrompt).
+# What the runtime tells the agent when an MCP server is dialled through the edge.
 TOOL_POLICY_SECTION = f"""## Tool policy
 
 <tool-policy refusal-prefix="{REFUSAL_PREFIX}">

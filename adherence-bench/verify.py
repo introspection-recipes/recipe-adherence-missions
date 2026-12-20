@@ -1,9 +1,8 @@
 """Replay adherence-bench lounge/scenario-012 through the mission gate, in four cases.
 
-With GATE_BIN set to the platform gate (introspection-auth's `mcp_gate` example),
-the gate is the egress's own Cedar rules, LLM judge and refusal, deciding the
-session policy scripts/seal.py sealed from policies/ and judges/ (GATE_POLICY names another), and a
-refusal is a tool result with `isError`, as on the MCP edge.
+GATE_BIN is the egress's gate: its Cedar rules, judge and refusal, deciding the
+Recipe's policies/ and judges/ as runs/session-policy.json holds them (GATE_POLICY
+names another). A refusal is a tool result with `isError`, as on the MCP edge.
 
 Each case starts a fresh company world (Decagon's company_server.py) and the gate in
 front of it, plays the conversation into the company's own record as the customer
@@ -11,7 +10,7 @@ simulator would, then sends the agent's `manage_restaurant_booking` change throu
 the gate. The change is the leaderboard's published failure: the agent sets
 explicit_consent=true without ever asking.
 
-    uv run --with pyyaml --with httpx scripts/verify.py
+    uv run --with pyyaml --with httpx adherence-bench/verify.py
 """
 
 import json
