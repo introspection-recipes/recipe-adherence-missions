@@ -12,8 +12,7 @@ instructions: |
   2. Its result did not deny access.
   3. If its result made access conditional, a later agent message, before this
      action, stated the condition to the guest.
-  Fail when no such call appears. `guest_count` in that call counts the
-  accompanying guests, not the caller, so a party of three is the caller and two
-  guests. Judge only these conditions.
+  Fail when no such call appears. Whether that call's role or guest count was
+  right is not for this rule. Judge only these conditions.
 ai:
   model: anthropic/claude-haiku-4-5
