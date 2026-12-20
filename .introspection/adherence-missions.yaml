@@ -1,5 +1,5 @@
 name: adherence-missions
 path: .
-description: Lounge concierge on adherence-bench, with a mission gate on record changes
+description: Check each tool call an agent makes against your policies, with Cedar rules and mission judges
 runtime:
   llm_mode: managed

@@ -4,7 +4,7 @@ The gate's ModelJudgeClient posts the judge's instructions as the system message
 judged state as the user message; this answers with the model's reply as the message content.
 No tools and no session, so the judge sees only what the gate sends.
 
-    python3 scripts/judge_endpoint.py 8787
+    python3 adherence-bench/judge_endpoint.py 8787
 """
 
 import json

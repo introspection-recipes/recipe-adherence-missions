@@ -1,8 +1,8 @@
 # Paths that never reach the agent in a deployed version.
-# The benchmark, the local gate and their scripts are for development only:
+# The benchmark and its scripts are for development only:
 # the agent must not read the gate's judges or the benchmark's rubrics.
 bench/
-scripts/
+adherence-bench/
 runs/
 evals/
 eval-runs/

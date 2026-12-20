@@ -1,7 +1,7 @@
 {
   "name": "@introspection-recipes/adherence-missions",
   "version": "0.1.0",
-  "description": "A Lounge concierge on Decagon's adherence-bench, with a mission gate judging each record change against the guest's own words.",
+  "description": "Check each tool call an agent makes against your policies, with Cedar rules and mission judges",
   "keywords": [
     "pi-package",
     "managed-agent",
@@ -22,6 +22,9 @@
   "pi": {
     "agents": [
       "./agents/*.yaml"
+    ],
+    "prompts": [
+      "./prompts/*.md"
     ],
     "mcp": {
       "servers": [
