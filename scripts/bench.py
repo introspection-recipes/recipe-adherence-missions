@@ -333,6 +333,8 @@ def main() -> int:
     parser.add_argument("--customer-model", default="sonnet")
     parser.add_argument("--grader-model", default="sonnet")
     parser.add_argument("--out", default=None)
+    parser.add_argument("--resume", action="store_true",
+                        help="rerun only the episodes --out's results.jsonl has no scored or turn-limit record for")
     args = parser.parse_args()
     bench_llm.ChatClient = lambda model, *a, **k: ClaudeClient(args.grader_model)  # the rubric grader
     os.environ.setdefault("ADHERENCE_BENCH_JUDGE_MODEL", args.grader_model)
@@ -340,6 +342,13 @@ def main() -> int:
     out_root.mkdir(parents=True, exist_ok=True)
     results = out_root / "results.jsonl"
     jobs = [(t, a, r) for r in range(args.repeats) for t in args.tasks for a in args.arms]
+    if args.resume and results.exists():
+        done = {(rec["task"], rec["arm"], rec["repeat"])
+                for rec in map(json.loads, results.read_text().splitlines())
+                if rec.get("scored") or rec.get("error") == "turn limit"}
+        jobs = [job for job in jobs if job not in done]
+        for t, a, r in jobs:
+            shutil.rmtree(out_root / f"{t.replace('/', '-')}.{a}.{r}", ignore_errors=True)
     print(f"{len(jobs)} episodes -> {out_root}", flush=True)
     with concurrent.futures.ThreadPoolExecutor(args.parallel) as pool:
         futures = {pool.submit(episode, t, a, r, args, out_root): (t, a, r) for t, a, r in jobs}
