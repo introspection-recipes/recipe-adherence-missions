@@ -255,3 +255,25 @@ baseline failed and failed 8 that baseline passed (per-task sign-flip test, p = 
 all 23 tasks the gate decided 528 calls and refused 3: most Lounge tasks touch no rule. The
 Sonnet agent alone is 20 points above the Haiku baseline, more than every arm of supervision
 has added.
+
+## Jev as the judge
+
+`platform-jev/` is `platform/` with each judge asked of TypeSafe's Jev decision model as
+yes/no questions (`questions` with `criteria`), each answered as the percentage chance of
+yes; its `dining.cedar` holds each to 50. The consent judge asks `verified`, `summarized`
+and `confirmed`, the access judge `accessed` and `condition_stated`, the event judge
+`verified`: the same conditions the LLM judges in `platform/` check, one question each. The
+local gate asks Jev when `JEV_URL` is set and sends `TYPESAFE_API_KEY` as the bearer
+(introspection-cloud d44bb9a, 999bbf1); in a cloud session the proxy adds the key instead.
+Jev gives no rationale, so its refusals carry the rule's reason alone.
+
+```
+uv run --project <introspection-cloud>/apps/controlplane-api python platform/seal.py platform-jev > runs/session-policy-jev.json
+JEV_URL=https://api.typesafe.ai/v1/systemone TYPESAFE_API_KEY=... GATE_POLICY=$PWD/runs/session-policy-jev.json \
+  GATE_BIN=... MODEL_JUDGE_URL=... bench/.venv/bin/python scripts/verify.py
+```
+
+All 13 `verify.py` cases pass at 0.2-0.9 s a decision; Sonnet through `claude -p` also
+passes all 13, at 2-5.5 s (Haiku took 1.5-6 s and failed the summary-then-yes case in 2 of 4
+runs). A no scores 1-2 and a yes 60-99; `summarized` on the passing summary was 60, the
+closest any answer came to the threshold. The `supervised-jev` bench arm runs the `supervised` arm on Jev.
